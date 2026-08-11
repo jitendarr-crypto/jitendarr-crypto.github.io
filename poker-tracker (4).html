@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ledger — Poker Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt:#1B4332;
+    --felt-dark:#12302322;
+    --paper:#F2EAD3;
+    --paper-line:#DCCFA8;
+    --ink:#221F1A;
+    --ink-soft:#6b6355;
+    --brass:#B08D57;
+    --brass-dark:#8a6d3f;
+    --win:#2F6B4F;
+    --win-bg:#E3EEE4;
+    --loss:#A13D2C;
+    --loss-bg:#F3E2DC;
+    --card:#FBF7EC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 32px;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 80px;}
+  header{
+    background:var(--felt);
+    color:#EFE7D2;
+    padding:20px 16px 18px;
+    margin-bottom:8px;
+    border-bottom:6px solid var(--brass);
+  }
+  header .inner{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:26px;
+    margin:0 0 2px;
+    letter-spacing:0.3px;
+  }
+  .subtitle{
+    font-size:13px;
+    color:#C9BFA3;
+    margin:0;
+    font-style:italic;
+  }
+  .groupname-input{
+    background:transparent;
+    border:none;
+    border-bottom:1px dashed #C9BFA3;
+    color:#EFE7D2;
+    font-style:italic;
+    font-size:16px;
+    padding:6px 0;
+    width:100%;
+    max-width:220px;
+  }
+  .groupname-input:focus{outline:none;border-bottom:1px solid var(--brass);}
+  .admin-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .pill{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.5px;
+    padding:6px 10px;
+    border-radius:20px;
+    border:1px solid var(--brass);
+    color:#EFE7D2;
+    background:rgba(176,141,87,0.15);
+    white-space:nowrap;
+  }
+  button{
+    font-family:'Inter', sans-serif;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn{
+    background:var(--card);
+    border:1px solid var(--brass);
+    color:var(--ink);
+    padding:10px 16px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:500;
+    min-height:40px;
+  }
+  .btn:hover{background:#fff;}
+  .btn:active{transform:scale(0.98);}
+  .btn-dark{background:var(--felt);color:#EFE7D2;border:1px solid var(--felt);}
+  .btn-dark:hover{background:#123024;}
+  .btn-outline-light{background:transparent;border:1px solid #C9BFA3;color:#EFE7D2;}
+  .btn-outline-light:hover{background:rgba(255,255,255,0.08);}
+  .btn-small{padding:8px 12px;font-size:13px;border-radius:5px;min-height:36px;}
+  .btn-danger{border-color:var(--loss);color:var(--loss);}
+  .btn-danger:hover{background:var(--loss-bg);}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+  nav{
+    display:flex;
+    gap:4px;
+    margin:16px 0;
+    border-bottom:2px solid var(--brass);
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar{display:none;}
+  nav button{
+    background:none;
+    border:none;
+    padding:11px 14px;
+    font-size:14px;
+    font-weight:500;
+    color:var(--ink-soft);
+    border-bottom:3px solid transparent;
+    margin-bottom:-2px;
+    white-space:nowrap;
+    flex-shrink:0;
+    min-height:44px;
+  }
+  nav button.active{color:var(--ink);border-bottom-color:var(--felt);}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:10px;
+    padding:16px;
+    margin-bottom:16px;
+  }
+  .card h2{
+    font-family:'Fraunces', serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--brass-dark);
+    font-weight:600;
+    margin:0 0 4px;
+  }
+
+  .standing-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .standing-row:last-child{border-bottom:none;}
+  .chip{
+    width:34px;height:34px;border-radius:50%;
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;font-weight:700;
+    color:#fff;
+  }
+  .chip.pos{background:var(--win);}
+  .chip.neg{background:var(--loss);}
+  .chip.zero{background:var(--ink-soft);}
+  .standing-name{flex:1;font-weight:500;font-size:15px;}
+  .standing-sub{font-size:11px;color:var(--ink-soft);}
+  .standing-amt{
+    font-family:'JetBrains Mono', monospace;
+    font-size:16px;font-weight:700;
+    min-width:90px;text-align:right;
+  }
+  .standing-amt.pos{color:var(--win);}
+  .standing-amt.neg{color:var(--loss);}
+
+  .bar-track{height:6px;background:var(--paper-line);border-radius:3px;overflow:hidden;margin-top:4px;}
+  .bar-fill{height:100%;}
+  .bar-fill.pos{background:var(--win);}
+  .bar-fill.neg{background:var(--loss);}
+
+  .settle-row{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 0;
+    font-size:14px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .settle-row:last-child{border-bottom:none;}
+  .settle-row b{font-weight:600;}
+  .settle-amt{
+    margin-left:auto;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    color:var(--felt);
+  }
+  .empty{color:var(--ink-soft);font-size:13px;font-style:italic;padding:6px 0;}
+
+  .session-item{border-bottom:1px solid var(--paper-line);padding:10px 0;}
+  .session-item:last-child{border-bottom:none;}
+  .session-head{display:flex;align-items:center;gap:10px;cursor:pointer;flex-wrap:wrap;padding:8px 0;min-height:44px;}
+  .session-head .status{
+    font-size:10px;letter-spacing:0.5px;text-transform:uppercase;font-weight:700;
+    padding:3px 8px;border-radius:10px;
+  }
+  .status.open{background:var(--win-bg);color:var(--win);}
+  .status.closed{background:#EBE6D6;color:var(--ink-soft);}
+  .session-title{font-weight:600;font-size:15px;flex:1 1 auto;min-width:80px;}
+  .session-date{font-size:12px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;}
+  .chevron{transition:transform 0.15s;color:var(--ink-soft);flex-shrink:0;}
+  .chevron.open{transform:rotate(90deg);}
+  .session-body{padding-top:12px;display:none;}
+  .session-body.show{display:block;}
+
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;}
+  table.plain{width:100%;border-collapse:collapse;font-size:13px;min-width:340px;}
+  table.plain th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;
+    color:var(--ink-soft);font-weight:600;padding:6px;border-bottom:1px solid var(--paper-line);
+  }
+  table.plain td{padding:9px 6px;border-bottom:1px solid var(--paper-line);}
+  table.plain tr:last-child td{border-bottom:none;}
+  .num{font-family:'JetBrains Mono', monospace;text-align:right;}
+  .stepper{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+  .stepper span{min-width:18px;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .stepper button{
+    width:32px;height:32px;border-radius:6px;border:1px solid var(--paper-line);
+    background:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;
+  }
+  .stepper button:active{background:var(--paper-line);}
+  input[type=text], input[type=number], input[type=password], input[type=date], select{
+    font-family:'Inter', sans-serif;
+    padding:10px 12px;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    font-size:16px;
+    background:#fff;
+    color:var(--ink);
+    min-height:40px;
+  }
+  input[type=number]{font-family:'JetBrains Mono', monospace;}
+  label.field-label{font-size:12px;color:var(--ink-soft);font-weight:500;display:block;margin-bottom:4px;}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;}
+  .row > div{flex:1 1 140px;min-width:140px;}
+  .row input, .row select{width:100%;}
+
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(20,15,10,0.5);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{
+    background:var(--card);border-radius:10px;padding:20px;max-width:340px;width:100%;
+    border:1px solid var(--brass);
+    max-height:85vh;overflow-y:auto;
+  }
+  .modal h3{font-family:'Fraunces',serif;margin:0 0 12px;font-size:18px;}
+  .modal p{font-size:13px;color:var(--ink-soft);margin:0 0 14px;}
+  .modal-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap;}
+  .modal-actions .btn{flex:1 1 auto;}
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    background:var(--felt);color:#EFE7D2;padding:10px 18px;border-radius:6px;
+    font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity 0.2s;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;}
+
+  .players-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .player-chip{
+    display:flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--paper-line);border-radius:20px;
+    padding:8px 8px 8px 14px;font-size:14px;font-weight:500;
+  }
+  .player-chip button{
+    width:26px;height:26px;border-radius:50%;border:none;background:var(--loss-bg);color:var(--loss);
+    font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;
+  }
+  .locked-hint{font-size:12px;color:var(--ink-soft);text-align:center;padding:10px 0;}
+
+  .audit-log{border-top:1px solid var(--paper-line);padding-top:2px;}
+  .audit-scroll{max-height:220px;overflow-y:auto;margin-top:6px;}
+  .audit-row{
+    display:flex;gap:10px;align-items:baseline;padding:6px 0;font-size:12.5px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .audit-row:last-child{border-bottom:none;}
+  .audit-time{
+    font-family:'JetBrains Mono',monospace;color:var(--ink-soft);font-size:11px;
+    white-space:nowrap;flex-shrink:0;min-width:98px;
+  }
+  .log-method{color:var(--ink-soft);font-style:italic;}
+
+  .player-toggle{
+    background:#fff;border:1px solid var(--paper-line);border-radius:20px;
+    padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;color:var(--ink-soft);
+  }
+  .player-toggle.selected{border-color:var(--felt);background:var(--win-bg);color:var(--win);font-weight:600;}
+  .add-participant-select{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+
+  .close-row{
+    display:flex;align-items:center;gap:10px;padding:10px 0;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .close-row:last-child{border-bottom:none;}
+  .close-row .cr-name{flex:1;font-size:14px;font-weight:500;}
+  .close-row .cr-invested{font-size:11px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;}
+  .close-row input{width:90px;text-align:right;flex-shrink:0;}
+
+  .method-badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:600;letter-spacing:0.3px;
+    padding:3px 9px;border-radius:12px;
+    text-transform:uppercase;
+  }
+  .method-cash{background:#EAE2C8;color:#7A6425;}
+  .method-zelle{background:#DCE7F7;color:#5D2E9E;}
+  .method-paypal{background:#D9E9F7;color:#0B4B8C;}
+  .method-select{display:flex;gap:6px;}
+  .method-opt{
+    flex:1;text-align:center;padding:8px 6px;border:1px solid var(--paper-line);
+    border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;
+  }
+  .method-opt.selected{border-color:var(--felt);background:var(--win-bg);color:var(--win);}
+  select{
+    font-family:'Inter', sans-serif;padding:8px 10px;border:1px solid var(--paper-line);
+    border-radius:6px;font-size:14px;background:#fff;color:var(--ink);
+  }
+  @media (max-width: 400px){
+    .wrap{padding-left:12px;padding-right:12px;}
+    header{padding:16px 12px 14px;}
+    h1{font-size:22px;}
+    .card{padding:14px;}
+    .standing-amt{min-width:70px;font-size:14px;}
+    .chip{width:30px;height:30px;font-size:11px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="unsupportedScreen" style="display:none;">
+  <header>
+    <div class="inner">
+      <div>
+        <h1>The Ledger</h1>
+        <p class="subtitle">this file needs to run as a Claude artifact</p>
+      </div>
+    </div>
+  </header>
+  <div class="wrap" style="padding-top:20px;">
+    <div class="card">
+      <h2>This copy can't save or share data</h2>
+      <p class="standing-sub" style="margin-bottom:10px;">This app stores groups, players, and sessions through a storage feature that Claude provides when this page runs inside a Claude artifact (in claude.ai or the Claude apps). That feature isn't available when the downloaded HTML file is opened directly in a browser, so creating or joining a group won't work here.</p>
+      <p class="standing-sub">To use this app with your friends, open it from the Claude conversation where it was created (or a shared artifact link) rather than the downloaded file.</p>
+    </div>
+  </div>
+</div>
+
+<div id="landingScreen">
+  <header>
+    <div class="inner">
+      <div>
+        <h1>The Ledger</h1>
+        <p class="subtitle">host or join a poker group</p>
+      </div>
+    </div>
+  </header>
+  <div class="wrap" style="padding-top:20px;">
+    <div class="card">
+      <h2>Host a new game</h2>
+      <p class="standing-sub" style="margin-bottom:14px;">You'll be the admin — able to add players, run sessions, and share a code with your friends.</p>
+      <div class="row">
+        <div style="flex:2 1 200px;"><label class="field-label">Group name</label><input type="text" id="createGroupName" placeholder="e.g. Friday Night Regulars"></div>
+      </div>
+      <div class="row">
+        <div><label class="field-label">Set an admin PIN</label><input type="password" id="createGroupPin" placeholder="PIN" inputmode="numeric"></div>
+      </div>
+      <button class="btn btn-dark" id="createGroupBtn">Create group</button>
+    </div>
+
+    <div class="card">
+      <h2>Join an existing game</h2>
+      <p class="standing-sub" style="margin-bottom:14px;">Ask the host for their group code.</p>
+      <div class="row">
+        <div><label class="field-label">Group code</label><input type="text" id="joinGroupCode" placeholder="e.g. 7K2P9Q" style="text-transform:uppercase;"></div>
+        <button class="btn btn-dark" id="joinGroupBtn">Join group</button>
+      </div>
+      <p id="joinGroupError" style="color:var(--loss);font-size:12px;display:none;">Couldn't find a group with that code.</p>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen" style="display:none;">
+<header>
+  <div class="inner">
+    <div>
+      <h1 id="groupTitle">The Ledger</h1>
+      <p class="subtitle" id="subtitleView">the home game, tallied</p>
+      <input class="groupname-input" id="groupNameInput" style="display:none;" placeholder="Group name">
+    </div>
+    <div class="admin-box">
+      <span class="pill" id="groupCodePill" style="cursor:pointer;" title="Tap to copy"></span>
+      <span class="pill" id="modePill">viewing</span>
+      <button class="btn btn-outline-light" id="adminBtn">Admin</button>
+      <button class="btn btn-outline-light" id="switchGroupBtn">Switch group</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <button data-tab="standings" class="active">Standings</button>
+    <button data-tab="sessions">Sessions</button>
+    <button data-tab="players">Players</button>
+  </nav>
+
+  <div id="tab-standings"></div>
+  <div id="tab-sessions" style="display:none;"></div>
+  <div id="tab-players" style="display:none;"></div>
+</div>
+</div>
+
+<div class="modal-bg" id="pinModalBg">
+  <div class="modal">
+    <h3 id="pinModalTitle">Admin access</h3>
+    <p id="pinModalDesc">Enter the admin PIN to unlock editing.</p>
+    <input type="password" id="pinInput" placeholder="PIN" style="width:100%;" inputmode="numeric">
+    <p id="pinError" style="color:var(--loss);font-size:12px;display:none;margin-top:8px;">Wrong PIN. Try again.</p>
+    <div class="modal-actions">
+      <button class="btn" id="pinCancel">Cancel</button>
+      <button class="btn btn-dark" id="pinSubmit">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="closeModalBg">
+  <div class="modal" style="max-width:420px;">
+    <h3>Chips at the end</h3>
+    <p>Enter the value of chips each player is holding when they cashed out.</p>
+    <div id="closeModalRows"></div>
+    <div id="closeModalTotals" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--paper-line);font-size:13px;"></div>
+    <div class="modal-actions">
+      <button class="btn" id="closeModalCancel">Cancel</button>
+      <button class="btn btn-dark" id="closeModalConfirm">Close session</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cashoutModalBg">
+  <div class="modal">
+    <h3 id="cashoutModalTitle">Cash out</h3>
+    <p id="cashoutModalDesc">Enter their chip value to cash them out now. Everyone else stays in the session.</p>
+    <label class="field-label">Chip value</label>
+    <input type="number" id="cashoutModalInput" style="width:100%;">
+    <div class="modal-actions">
+      <button class="btn" id="cashoutModalCancel">Cancel</button>
+      <button class="btn btn-dark" id="cashoutModalConfirm">Cash out</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="confirmModalBg">
+  <div class="modal">
+    <h3 id="confirmModalTitle">Are you sure?</h3>
+    <p id="confirmModalDesc"></p>
+    <div class="modal-actions">
+      <button class="btn" id="confirmModalCancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmModalOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var state = null;
+  var isAdmin = false;
+  var activeTab = 'standings';
+  var openSessionIds = {};
+  var newSessionSelectedPlayers = new Set();
+  var myPlayerId = null;
+  var myGroupCode = null;
+
+  function defaultState(code, name){
+    return {
+      code: code,
+      groupName: name || 'Friday Night Regulars',
+      buyInUnit: 20,
+      pin: null,
+      players: [],
+      sessions: []
+    };
+  }
+
+  var METHODS = [
+    { id: 'cash', label: 'Cash', short: 'C' },
+    { id: 'zelle', label: 'Zelle', short: 'Z' },
+    { id: 'paypal', label: 'PayPal', short: 'P' }
+  ];
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+
+  function makeGroupCode(){
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = '';
+    for(var i=0;i<6;i++){ out += chars.charAt(Math.floor(Math.random() * chars.length)); }
+    return out;
+  }
+
+  function fmt(n){
+    var neg = n < 0;
+    var v = Math.abs(Math.round(n));
+    return (neg?'-':'') + '$' + v.toLocaleString();
+  }
+
+  function toast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+
+  function showConfirm(desc, onConfirm){
+    document.getElementById('confirmModalDesc').textContent = desc;
+    var bg = document.getElementById('confirmModalBg');
+    bg.classList.add('show');
+    var okBtn = document.getElementById('confirmModalOk');
+    var cancelBtn = document.getElementById('confirmModalCancel');
+    function cleanup(){
+      bg.classList.remove('show');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+    }
+    okBtn.onclick = function(){ cleanup(); onConfirm(); };
+    cancelBtn.onclick = cleanup;
+    bg.onclick = function(e){ if(e.target === bg) cleanup(); };
+  }
+
+  function showAlertModal(title, desc, actionLabel, onAction){
+    var bg = document.getElementById('confirmModalBg');
+    var okBtn = document.getElementById('confirmModalOk');
+    var cancelBtn = document.getElementById('confirmModalCancel');
+    var titleEl = document.getElementById('confirmModalTitle');
+    document.getElementById('confirmModalDesc').textContent = desc;
+    titleEl.textContent = title;
+    okBtn.textContent = actionLabel;
+    cancelBtn.style.display = 'none';
+    bg.classList.add('show');
+    function cleanup(){
+      bg.classList.remove('show');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      cancelBtn.style.display = '';
+      okBtn.textContent = 'Confirm';
+      titleEl.textContent = 'Are you sure?';
+    }
+    okBtn.onclick = function(){ cleanup(); if(onAction) onAction(); };
+    bg.onclick = function(e){ if(e.target === bg) cleanup(); };
+  }
+
+  function logEvent(session, type, playerId, extra){
+    if(!session.auditLog) session.auditLog = [];
+    var entry = { ts: Date.now(), type: type, playerId: playerId };
+    if(extra) Object.keys(extra).forEach(function(k){ entry[k] = extra[k]; });
+    session.auditLog.push(entry);
+  }
+
+  function normalizeGroupData(data){
+    if(!data.players) data.players = [];
+    if(!data.sessions) data.sessions = [];
+    data.sessions.forEach(function(s){
+      if(!s.buyIns) s.buyIns = {};
+      if(!s.defaultMethod) s.defaultMethod = 'cash';
+      Object.keys(s.buyIns).forEach(function(pid){
+        var v = s.buyIns[pid];
+        if(typeof v === 'number'){
+          var arr = [];
+          for(var i=0;i<v;i++){ arr.push({ amount: s.buyInAmount || data.buyInUnit, method: 'cash' }); }
+          s.buyIns[pid] = arr;
+        }
+      });
+      if(!s.participants){
+        s.participants = Object.keys(s.buyIns);
+      }
+      if(!s.auditLog) s.auditLog = [];
+    });
+    return data;
+  }
+
+  async function fetchGroup(code){
+    try{
+      var res = await window.storage.get('poker-group:' + code, true);
+      return res ? normalizeGroupData(JSON.parse(res.value)) : null;
+    }catch(e){
+      return null;
+    }
+  }
+
+  async function loadIdentityForGroup(code){
+    try{
+      var res = await window.storage.get('viewer-player-id:' + code, false);
+      return res ? res.value : null;
+    }catch(e){
+      return null;
+    }
+  }
+
+  async function init(){
+    if(!window.storage || typeof window.storage.get !== 'function'){
+      document.getElementById('unsupportedScreen').style.display = 'block';
+      return;
+    }
+    var savedCode = null;
+    try{
+      var res = await window.storage.get('my-group-code', false);
+      savedCode = res ? res.value : null;
+    }catch(e){
+      savedCode = null;
+    }
+
+    if(savedCode){
+      var data = await fetchGroup(savedCode);
+      if(data){
+        state = data;
+        myGroupCode = savedCode;
+        myPlayerId = await loadIdentityForGroup(savedCode);
+        if(myPlayerId && !state.players.find(function(p){ return p.id === myPlayerId; })){
+          myPlayerId = null;
+        }
+        showApp();
+        render();
+        return;
+      }
+    }
+    showLanding();
+  }
+
+  function showLanding(){
+    document.getElementById('appScreen').style.display = 'none';
+    document.getElementById('landingScreen').style.display = 'block';
+  }
+
+  function showApp(){
+    document.getElementById('landingScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+  }
+
+  async function createGroup(name, pin){
+    if(!name || !name.trim()){ toast('Give your group a name'); return; }
+    if(!pin || !pin.trim()){ toast('Set an admin PIN'); return; }
+    var code = makeGroupCode();
+    var attempts = 0;
+    while((await fetchGroup(code)) && attempts < 5){ code = makeGroupCode(); attempts++; }
+
+    var data = defaultState(code, name.trim());
+    data.pin = pin.trim();
+    try{
+      await window.storage.set('poker-group:' + code, JSON.stringify(data), true);
+      await window.storage.set('my-group-code', code, false);
+    }catch(e){
+      toast('Could not create the group — check your connection');
+      return;
+    }
+    state = data;
+    myGroupCode = code;
+    isAdmin = true;
+    myPlayerId = null;
+    showApp();
+    render();
+    toast('Group created — your code is ' + code);
+  }
+
+  async function joinGroup(codeRaw){
+    var code = (codeRaw || '').trim().toUpperCase();
+    if(!code){ toast('Enter a group code'); return; }
+    var data = await fetchGroup(code);
+    var errEl = document.getElementById('joinGroupError');
+    if(!data){
+      if(errEl) errEl.style.display = 'block';
+      return;
+    }
+    if(errEl) errEl.style.display = 'none';
+    state = data;
+    myGroupCode = code;
+    isAdmin = false;
+    try{
+      await window.storage.set('my-group-code', code, false);
+    }catch(e){}
+    myPlayerId = await loadIdentityForGroup(code);
+    if(myPlayerId && !state.players.find(function(p){ return p.id === myPlayerId; })){
+      myPlayerId = null;
+    }
+    showApp();
+    render();
+  }
+
+  async function switchGroup(){
+    try{
+      await window.storage.delete('my-group-code', false);
+    }catch(e){}
+    state = null;
+    myGroupCode = null;
+    isAdmin = false;
+    myPlayerId = null;
+    openSessionIds = {};
+    newSessionSelectedPlayers = new Set();
+    var createName = document.getElementById('createGroupName');
+    var createPin = document.getElementById('createGroupPin');
+    var joinCode = document.getElementById('joinGroupCode');
+    if(createName) createName.value = '';
+    if(createPin) createPin.value = '';
+    if(joinCode) joinCode.value = '';
+    showLanding();
+  }
+
+  async function setIdentity(playerId){
+    myPlayerId = playerId;
+    try{
+      if(playerId){
+        await window.storage.set('viewer-player-id:' + myGroupCode, playerId, false);
+      } else {
+        await window.storage.delete('viewer-player-id:' + myGroupCode, false);
+      }
+    }catch(e){
+      // fine if there was nothing to delete
+    }
+    renderSessions();
+    bindDynamicHandlers();
+  }
+
+  async function saveState(){
+    if(!myGroupCode) return;
+    try{
+      await window.storage.set('poker-group:' + myGroupCode, JSON.stringify(state), true);
+    }catch(e){
+      toast('Could not save — check your connection');
+    }
+  }
+
+  function playerName(id){
+    var p = state.players.find(function(x){ return x.id === id; });
+    return p ? p.name : 'Unknown';
+  }
+
+  function buyInEntries(session, playerId){
+    return (session.buyIns && session.buyIns[playerId]) || [];
+  }
+  function buyInCount(session, playerId){
+    return buyInEntries(session, playerId).length;
+  }
+  function buyInTotal(session, playerId){
+    return buyInEntries(session, playerId).reduce(function(sum, e){ return sum + e.amount; }, 0);
+  }
+  function buyInBreakdown(session, playerId){
+    var entries = buyInEntries(session, playerId);
+    if(entries.length === 0) return '';
+    var counts = {};
+    entries.forEach(function(e){ counts[e.method] = (counts[e.method]||0) + 1; });
+    return Object.keys(counts).map(function(m){
+      var short = (METHODS.find(function(x){ return x.id === m; }) || { short: m.charAt(0).toUpperCase() }).short;
+      return counts[m] + short;
+    }).join(', ');
+  }
+
+  function isSettled(session, playerId){
+    return !!(session.cashOuts && Object.prototype.hasOwnProperty.call(session.cashOuts, playerId));
+  }
+
+  function sessionNet(session, playerId){
+    var invested = buyInTotal(session, playerId);
+    var settled = isSettled(session, playerId);
+    var cashOut = settled ? session.cashOuts[playerId] : null;
+    var net = settled ? (cashOut - invested) : null;
+    return { invested: invested, cashOut: cashOut, net: net, settled: settled };
+  }
+
+  function sessionParticipants(session){
+    var ids = (session.participants && session.participants.length) ? session.participants : Object.keys(session.buyIns || {});
+    return ids.map(function(id){ return state.players.find(function(p){ return p.id === id; }); }).filter(Boolean);
+  }
+
+  function formatTs(ts){
+    if(!ts) return '';
+    var d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' \u00b7 ' +
+      d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function auditEventText(entry){
+    var name = entry.playerId ? escapeHtml(playerName(entry.playerId)) : '';
+    switch(entry.type){
+      case 'joined': return name + ' was added to the session';
+      case 'left': return name + ' was removed from the session';
+      case 'buyin': return name + ' bought in for ' + fmt(entry.amount) + methodBadge(entry.method);
+      case 'buyin_removed': return 'A buy-in for ' + name + ' was removed';
+      case 'cashout': return name + (entry.early ? ' cashed out early for ' : ' cashed out for ') + fmt(entry.amount);
+      case 'cashout_undone': return name + '\u2019s cash-out was undone — back in the session';
+      case 'session_closed': return 'Session was closed';
+      default: return name + ' — ' + entry.type;
+    }
+  }
+
+  function methodBadge(method){
+    if(!method) return '';
+    var m = METHODS.find(function(x){ return x.id === method; });
+    return m ? ' <span class="log-method">via ' + m.label.toLowerCase() + '</span>' : '';
+  }
+
+  function renderAuditLog(session){
+    var log = (session.auditLog || []).slice().sort(function(a,b){ return b.ts - a.ts; });
+    if(log.length === 0) return '';
+    var html = '<div class="audit-log">';
+    html += '<div class="eyebrow" style="margin-top:14px;">Activity log</div>';
+    html += '<div class="audit-scroll">';
+    log.forEach(function(entry){
+      html += '<div class="audit-row"><span class="audit-time">' + formatTs(entry.ts) + '</span><span>' + auditEventText(entry) + '</span></div>';
+    });
+    html += '</div></div>';
+    return html;
+  }
+
+  function computeBalances(){
+    var totals = {};
+    state.players.forEach(function(p){ totals[p.id] = 0; });
+    state.sessions.forEach(function(s){
+      Object.keys(s.cashOuts || {}).forEach(function(pid){
+        if(!(pid in totals)) totals[pid] = 0;
+        totals[pid] -= buyInTotal(s, pid);
+        totals[pid] += (s.cashOuts[pid] || 0);
+      });
+    });
+    return totals;
+  }
+
+  function computeSettlements(totals){
+    var creditors = [], debtors = [];
+    Object.keys(totals).forEach(function(pid){
+      var v = Math.round(totals[pid]);
+      if(v > 0) creditors.push({ id: pid, amt: v });
+      else if(v < 0) debtors.push({ id: pid, amt: -v });
+    });
+    creditors.sort(function(a,b){ return b.amt - a.amt; });
+    debtors.sort(function(a,b){ return b.amt - a.amt; });
+    var txns = [];
+    var ci = 0, di = 0;
+    creditors = creditors.map(function(c){ return {id:c.id, amt:c.amt}; });
+    debtors = debtors.map(function(d){ return {id:d.id, amt:d.amt}; });
+    while(ci < creditors.length && di < debtors.length){
+      var c = creditors[ci], d = debtors[di];
+      var amt = Math.min(c.amt, d.amt);
+      if(amt > 0){
+        txns.push({ from: d.id, to: c.id, amt: amt });
+      }
+      c.amt -= amt; d.amt -= amt;
+      if(c.amt <= 0) ci++;
+      if(d.amt <= 0) di++;
+    }
+    return txns;
+  }
+
+  // ---------- RENDER: STANDINGS ----------
+  function renderStandings(){
+    var totals = computeBalances();
+    var maxAbs = Math.max(1, ...Object.values(totals).map(function(v){ return Math.abs(v); }));
+    var el = document.getElementById('tab-standings');
+    var html = '';
+
+    html += '<div class="card"><h2>Season standings</h2>';
+    if(state.players.length === 0){
+      html += '<p class="empty">No players yet. Add players from the Players tab to get started.</p>';
+    } else {
+      var sorted = state.players.slice().sort(function(a,b){ return (totals[b.id]||0) - (totals[a.id]||0); });
+      sorted.forEach(function(p){
+        var v = totals[p.id] || 0;
+        var cls = v > 0 ? 'pos' : (v < 0 ? 'neg' : 'zero');
+        var pct = Math.round((Math.abs(v) / maxAbs) * 100);
+        var sessCount = state.sessions.filter(function(s){ return s.status==='closed' && s.buyIns && (p.id in s.buyIns); }).length;
+        html += '<div class="standing-row">';
+        html += '<div class="chip ' + cls + '">' + (p.name.slice(0,2).toUpperCase()) + '</div>';
+        html += '<div style="flex:1;">';
+        html += '<div class="standing-name">' + escapeHtml(p.name) + '</div>';
+        html += '<div class="standing-sub">' + sessCount + ' session' + (sessCount===1?'':'s') + '</div>';
+        html += '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct + '%;"></div></div>';
+        html += '</div>';
+        html += '<div class="standing-amt ' + cls + '">' + fmt(v) + '</div>';
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+
+    html += '<div class="card"><h2>Settle up</h2>';
+    var txns = computeSettlements(totals);
+    if(txns.length === 0){
+      html += '<p class="empty">Everyone is square. Nothing owed.</p>';
+    } else {
+      txns.forEach(function(t){
+        html += '<div class="settle-row">';
+        html += '<b>' + escapeHtml(playerName(t.from)) + '</b> owes <b>' + escapeHtml(playerName(t.to)) + '</b>';
+        html += '<span class="settle-amt">' + fmt(t.amt) + '</span>';
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+
+    el.innerHTML = html;
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ---------- RENDER: SESSIONS ----------
+  function renderSessions(){
+    var el = document.getElementById('tab-sessions');
+    var html = '';
+
+    if(isAdmin){
+      html += '<div class="card"><h2>New session</h2>';
+      html += '<div class="row">';
+      html += '<div><label class="field-label">Date</label><input type="date" id="newSessionDate"></div>';
+      html += '<div><label class="field-label">Buy-in amount ($)</label><input type="number" id="newSessionAmt" value="' + state.buyInUnit + '"></div>';
+      html += '</div>';
+      if(state.players.length === 0){
+        html += '<p class="empty">Add players first from the Players tab.</p>';
+      } else {
+        html += '<label class="field-label">Who\'s playing?</label>';
+        html += '<div class="players-list" style="margin-bottom:14px;">';
+        state.players.forEach(function(p){
+          var sel = newSessionSelectedPlayers.has(p.id);
+          html += '<div class="player-toggle' + (sel?' selected':'') + '" data-toggle-newsession-player="' + p.id + '">' + escapeHtml(p.name) + '</div>';
+        });
+        html += '</div>';
+        html += '<button class="btn btn-dark" id="createSessionBtn">Start session</button>';
+      }
+      html += '</div>';
+    }
+
+    if(!isAdmin){
+      if(!myPlayerId){
+        html += '<div class="card"><h2>Which player are you?</h2>';
+        if(state.players.length === 0){
+          html += '<p class="empty">No players have been added yet.</p>';
+        } else {
+          html += '<p class="standing-sub" style="margin-bottom:12px;">Select your name to see the sessions you were part of.</p>';
+          html += '<div class="players-list">';
+          state.players.forEach(function(p){
+            html += '<div class="player-toggle" data-set-identity="' + p.id + '">' + escapeHtml(p.name) + '</div>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+      } else {
+        html += '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">';
+        html += '<span>Viewing sessions for <b>' + escapeHtml(playerName(myPlayerId)) + '</b></span>';
+        html += '<button class="btn btn-small" id="changeIdentityBtn">Not you?</button>';
+        html += '</div>';
+      }
+    }
+
+    var sessions = state.sessions.slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.createdAt - a.createdAt; });
+    if(!isAdmin){
+      sessions = myPlayerId ? sessions.filter(function(s){
+        return sessionParticipants(s).some(function(p){ return p.id === myPlayerId; });
+      }) : [];
+    }
+
+    if(isAdmin || myPlayerId){
+    html += '<div class="card"><h2>All sessions</h2>';
+    if(sessions.length === 0){
+      html += '<p class="empty">' + (isAdmin ? 'No sessions recorded yet.' : 'No sessions include you yet.') + '</p>';
+    } else {
+      sessions.forEach(function(s){
+        var isOpen = !!openSessionIds[s.id];
+        var totalPot = 0;
+        Object.keys(s.buyIns||{}).forEach(function(pid){ totalPot += buyInTotal(s, pid); });
+        html += '<div class="session-item">';
+        html += '<div class="session-head" data-toggle="' + s.id + '">';
+        html += '<span class="chevron' + (isOpen?' open':'') + '">&#9656;</span>';
+        html += '<span class="session-title">' + (s.label ? escapeHtml(s.label) : 'Session') + '</span>';
+        html += '<span class="session-date">' + s.date + '</span>';
+        html += '<span class="status ' + s.status + '">' + s.status + '</span>';
+        html += '</div>';
+
+        html += '<div class="session-body' + (isOpen?' show':'') + '" id="body-' + s.id + '">';
+        html += '<p class="standing-sub" style="margin-bottom:10px;">Buy-in: $' + (s.buyInAmount||state.buyInUnit) + ' &middot; Pot in: ' + fmt(totalPot) + '</p>';
+
+        if(s.status === 'open' && isAdmin){
+          html += '<div class="row" style="margin-bottom:12px;"><div style="flex:1;"><label class="field-label">Buy-in method (used for the next +)</label><div class="method-select">';
+          METHODS.forEach(function(m){
+            html += '<div class="method-opt' + (s.defaultMethod===m.id?' selected':'') + '" data-set-method="' + s.id + ':' + m.id + '">' + m.label + '</div>';
+          });
+          html += '</div></div></div>';
+        }
+
+        if(s.status === 'open' && isAdmin){
+          var notIn = state.players.filter(function(p){ return !sessionParticipants(s).some(function(sp){ return sp.id === p.id; }); });
+          if(notIn.length > 0){
+            html += '<div class="add-participant-select"><label class="field-label" style="margin:0;">Add latecomer:</label>';
+            notIn.forEach(function(p){
+              html += '<button class="btn btn-small" data-add-participant="' + s.id + ':' + p.id + '">+ ' + escapeHtml(p.name) + '</button>';
+            });
+            html += '</div>';
+          }
+        }
+
+        html += '<div class="table-scroll"><table class="plain"><thead><tr><th>Player</th><th class="num">Buy-ins</th><th class="num">In</th><th class="num">Cash out</th><th class="num">Net</th></tr></thead><tbody>';
+
+        sessionParticipants(s).forEach(function(p){
+          var d = sessionNet(s, p.id);
+          var count = buyInCount(s, p.id);
+          var breakdown = buyInBreakdown(s, p.id);
+          var settled = d.settled;
+          html += '<tr>';
+
+          var nameCell = escapeHtml(p.name);
+          if(settled) nameCell += ' <span class="standing-sub" style="display:inline;">left early</span>';
+          if(s.status === 'open' && isAdmin && count === 0 && !settled){
+            nameCell += ' <button class="btn btn-small btn-danger" style="padding:2px 7px;min-height:auto;" data-remove-participant="' + s.id + ':' + p.id + '">&times;</button>';
+          }
+          html += '<td>' + nameCell + '</td>';
+
+          if(s.status === 'open' && isAdmin && !settled){
+            html += '<td class="num"><div class="stepper">';
+            html += '<button data-dec-buyin="' + s.id + ':' + p.id + '">&minus;</button>';
+            html += '<span>' + count + '</span>';
+            html += '<button data-inc-buyin="' + s.id + ':' + p.id + '">+</button>';
+            html += '</div>';
+            if(breakdown) html += '<div class="standing-sub" style="text-align:right;">' + breakdown + '</div>';
+            html += '</td>';
+          } else {
+            html += '<td class="num">' + count;
+            if(breakdown) html += '<div class="standing-sub" style="text-align:right;">' + breakdown + '</div>';
+            html += '</td>';
+          }
+
+          html += '<td class="num">' + fmt(d.invested) + '</td>';
+
+          if(settled){
+            html += '<td class="num">' + fmt(d.cashOut);
+            if(s.status === 'open' && isAdmin){
+              html += '<div class="standing-sub" style="text-align:right;"><button class="btn btn-small" style="padding:2px 7px;min-height:auto;" data-undo-cashout="' + s.id + ':' + p.id + '">undo</button></div>';
+            }
+            html += '</td>';
+            var netColor = d.net > 0 ? 'var(--win)' : (d.net < 0 ? 'var(--loss)' : 'inherit');
+            html += '<td class="num" style="font-weight:700;color:' + netColor + ';">' + fmt(d.net) + '</td>';
+          } else {
+            html += '<td class="num">';
+            if(s.status === 'open' && isAdmin && count > 0){
+              html += '<button class="btn btn-small" data-cashout-player="' + s.id + ':' + p.id + '">Cash out</button>';
+            } else {
+              html += '<span class="standing-sub">&mdash;</span>';
+            }
+            html += '</td>';
+            html += '<td class="num"><span class="standing-sub">&mdash;</span></td>';
+          }
+
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+
+        if(s.status === 'open' && isAdmin){
+          html += '<div style="margin-top:14px;display:flex;gap:8px;">';
+          html += '<button class="btn btn-dark btn-small" data-close-session="' + s.id + '">Close session &amp; enter cash-outs</button>';
+          html += '<button class="btn btn-danger btn-small" data-delete-session="' + s.id + '">Delete session</button>';
+          html += '</div>';
+        }
+        if(s.status === 'open' && !isAdmin){
+          html += '<p class="locked-hint">Waiting for the admin to close this session.</p>';
+        }
+
+        html += renderAuditLog(s);
+
+        html += '</div></div>';
+      });
+    }
+    html += '</div>';
+    }
+
+    el.innerHTML = html;
+  }
+
+  // ---------- RENDER: PLAYERS ----------
+  function renderPlayers(){
+    var el = document.getElementById('tab-players');
+    var html = '';
+    html += '<div class="card"><h2>Players</h2>';
+    if(isAdmin){
+      html += '<div class="row"><div style="flex:1;"><label class="field-label">Add a player</label><input type="text" id="newPlayerName" placeholder="Name" style="width:100%;"></div><button class="btn btn-dark" id="addPlayerBtn">Add</button></div>';
+    }
+    if(state.players.length === 0){
+      html += '<p class="empty">No players yet.</p>';
+    } else {
+      html += '<div class="players-list">';
+      state.players.forEach(function(p){
+        html += '<div class="player-chip">' + escapeHtml(p.name);
+        if(isAdmin){
+          html += '<button data-remove-player="' + p.id + '" aria-label="Remove">&times;</button>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+
+    if(isAdmin){
+      html += '<div class="card"><h2>Settings</h2>';
+      html += '<div class="row"><div><label class="field-label">Default buy-in ($)</label><input type="number" id="buyInUnitInput" value="' + state.buyInUnit + '"></div><button class="btn" id="saveBuyInUnitBtn">Save</button></div>';
+      html += '<div class="row"><button class="btn btn-danger btn-small" id="changePinBtn">Change admin PIN</button></div>';
+      html += '</div>';
+    }
+
+    el.innerHTML = html;
+  }
+
+  function render(){
+    document.getElementById('groupTitle').textContent = state.groupName || 'The Ledger';
+    document.getElementById('subtitleView').textContent = 'the home game, tallied';
+    document.getElementById('modePill').textContent = isAdmin ? 'admin' : 'viewing';
+    document.getElementById('groupCodePill').textContent = 'code: ' + myGroupCode;
+    document.getElementById('adminBtn').textContent = isAdmin ? 'Lock' : 'Admin';
+    document.getElementById('groupNameInput').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('groupNameInput').value = state.groupName || '';
+    document.getElementById('subtitleView').style.display = isAdmin ? 'none' : 'block';
+
+    renderStandings();
+    renderSessions();
+    renderPlayers();
+    bindDynamicHandlers();
+  }
+
+  function switchTab(tab){
+    activeTab = tab;
+    document.querySelectorAll('nav button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    ['standings','sessions','players'].forEach(function(t){
+      document.getElementById('tab-' + t).style.display = (t === tab) ? 'block' : 'none';
+    });
+  }
+
+  // ---------- EVENT HANDLERS ----------
+  function bindDynamicHandlers(){
+    document.querySelectorAll('[data-toggle]').forEach(function(elm){
+      elm.onclick = function(){
+        var id = elm.getAttribute('data-toggle');
+        openSessionIds[id] = !openSessionIds[id];
+        renderSessions();
+        bindDynamicHandlers();
+      };
+    });
+
+    document.querySelectorAll('[data-inc-buyin]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-inc-buyin').split(':');
+        adjustBuyIn(parts[0], parts[1], 1);
+      };
+    });
+    document.querySelectorAll('[data-dec-buyin]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-dec-buyin').split(':');
+        adjustBuyIn(parts[0], parts[1], -1);
+      };
+    });
+
+    var createBtn = document.getElementById('createSessionBtn');
+    if(createBtn) createBtn.onclick = createSession;
+
+    document.querySelectorAll('[data-toggle-newsession-player]').forEach(function(elm){
+      elm.onclick = function(){
+        var pid = elm.getAttribute('data-toggle-newsession-player');
+        if(newSessionSelectedPlayers.has(pid)) newSessionSelectedPlayers.delete(pid);
+        else newSessionSelectedPlayers.add(pid);
+        renderSessions();
+        bindDynamicHandlers();
+      };
+    });
+
+    document.querySelectorAll('[data-set-identity]').forEach(function(elm){
+      elm.onclick = function(){
+        setIdentity(elm.getAttribute('data-set-identity'));
+      };
+    });
+    var changeIdentityBtn = document.getElementById('changeIdentityBtn');
+    if(changeIdentityBtn){
+      changeIdentityBtn.onclick = function(){ setIdentity(null); };
+    }
+
+    document.querySelectorAll('[data-add-participant]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-add-participant').split(':');
+        addParticipant(parts[0], parts[1]);
+      };
+    });
+    document.querySelectorAll('[data-remove-participant]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-remove-participant').split(':');
+        removeParticipant(parts[0], parts[1]);
+      };
+    });
+
+    document.querySelectorAll('[data-cashout-player]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-cashout-player').split(':');
+        openCashoutFlow(parts[0], parts[1]);
+      };
+    });
+    document.querySelectorAll('[data-undo-cashout]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-undo-cashout').split(':');
+        undoCashout(parts[0], parts[1]);
+      };
+    });
+
+    document.querySelectorAll('[data-close-session]').forEach(function(elm){
+      elm.onclick = function(){ openCloseFlow(elm.getAttribute('data-close-session')); };
+    });
+    document.querySelectorAll('[data-delete-session]').forEach(function(elm){
+      elm.onclick = function(){ deleteSession(elm.getAttribute('data-delete-session')); };
+    });
+
+    document.querySelectorAll('[data-set-method]').forEach(function(elm){
+      elm.onclick = function(){
+        var parts = elm.getAttribute('data-set-method').split(':');
+        setSessionMethod(parts[0], parts[1]);
+      };
+    });
+
+    var addPlayerBtn = document.getElementById('addPlayerBtn');
+    if(addPlayerBtn) addPlayerBtn.onclick = addPlayer;
+    var newPlayerInput = document.getElementById('newPlayerName');
+    if(newPlayerInput) newPlayerInput.onkeydown = function(e){ if(e.key === 'Enter') addPlayer(); };
+
+    document.querySelectorAll('[data-remove-player]').forEach(function(elm){
+      elm.onclick = function(){ removePlayer(elm.getAttribute('data-remove-player')); };
+    });
+
+    var saveBuyInBtn = document.getElementById('saveBuyInUnitBtn');
+    if(saveBuyInBtn) saveBuyInBtn.onclick = function(){
+      var v = parseFloat(document.getElementById('buyInUnitInput').value);
+      if(!isNaN(v) && v > 0){
+        state.buyInUnit = v;
+        saveState();
+        toast('Default buy-in updated');
+      }
+    };
+
+    var changePinBtn = document.getElementById('changePinBtn');
+    if(changePinBtn) changePinBtn.onclick = function(){
+      openPinModal('set');
+    };
+
+    var gni = document.getElementById('groupNameInput');
+    if(gni){
+      gni.onchange = function(){
+        state.groupName = gni.value || 'The Ledger';
+        saveState();
+        document.getElementById('groupTitle').textContent = state.groupName;
+      };
+    }
+  }
+
+  function adjustBuyIn(sessionId, playerId, delta){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s || s.status !== 'open') return;
+    if(isSettled(s, playerId)){ toast('They already cashed out — undo that first'); return; }
+    if(!s.buyIns) s.buyIns = {};
+    if(!s.buyIns[playerId]) s.buyIns[playerId] = [];
+    if(delta > 0){
+      var method = s.defaultMethod || 'cash';
+      var amount = s.buyInAmount || state.buyInUnit;
+      s.buyIns[playerId].push({ amount: amount, method: method });
+      logEvent(s, 'buyin', playerId, { amount: amount, method: method });
+    } else {
+      if(s.buyIns[playerId].length > 0){
+        s.buyIns[playerId].pop();
+        logEvent(s, 'buyin_removed', playerId, {});
+      }
+    }
+    saveState();
+    renderSessions();
+    renderStandings();
+    bindDynamicHandlers();
+  }
+
+  function setSessionMethod(sessionId, method){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s) return;
+    s.defaultMethod = method;
+    saveState();
+    renderSessions();
+    bindDynamicHandlers();
+  }
+
+  function createSession(){
+    if(state.players.length === 0){ toast('Add players first'); return; }
+    if(newSessionSelectedPlayers.size === 0){ toast('Pick at least one player'); return; }
+    var date = document.getElementById('newSessionDate').value || new Date().toISOString().slice(0,10);
+    var amt = parseFloat(document.getElementById('newSessionAmt').value) || state.buyInUnit;
+    var s = {
+      id: uid(),
+      date: date,
+      label: 'Session',
+      buyInAmount: amt,
+      status: 'open',
+      buyIns: {},
+      cashOuts: {},
+      defaultMethod: 'cash',
+      participants: Array.from(newSessionSelectedPlayers),
+      auditLog: [],
+      createdAt: Date.now()
+    };
+    Array.from(newSessionSelectedPlayers).forEach(function(pid){
+      logEvent(s, 'joined', pid, {});
+    });
+    state.sessions.push(s);
+    openSessionIds[s.id] = true;
+    newSessionSelectedPlayers = new Set();
+    saveState();
+    renderSessions();
+    renderStandings();
+    bindDynamicHandlers();
+    toast('Session started');
+  }
+
+  function addParticipant(sessionId, playerId){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s) return;
+    if(!s.participants) s.participants = [];
+    if(s.participants.indexOf(playerId) === -1){
+      s.participants.push(playerId);
+      logEvent(s, 'joined', playerId, {});
+    }
+    saveState();
+    renderSessions();
+    bindDynamicHandlers();
+  }
+
+  function removeParticipant(sessionId, playerId){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s) return;
+    if(buyInCount(s, playerId) > 0){ toast('Remove their buy-ins first'); return; }
+    s.participants = (s.participants || []).filter(function(id){ return id !== playerId; });
+    logEvent(s, 'left', playerId, {});
+    saveState();
+    renderSessions();
+    bindDynamicHandlers();
+  }
+
+  function deleteSession(sessionId){
+    showConfirm('Delete this session? This cannot be undone.', function(){
+      state.sessions = state.sessions.filter(function(s){ return s.id !== sessionId; });
+      saveState();
+      renderSessions();
+      renderStandings();
+      bindDynamicHandlers();
+    });
+  }
+
+  var currentCloseSessionId = null;
+
+  function openCloseFlow(sessionId){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s) return;
+    currentCloseSessionId = sessionId;
+
+    var rowsEl = document.getElementById('closeModalRows');
+    var html = '';
+    var remaining = sessionParticipants(s).filter(function(p){ return !isSettled(s, p.id) && buyInCount(s, p.id) > 0; });
+
+    if(remaining.length === 0){
+      html = '<p class="empty">Everyone already cashed out. Closing will just finalize the session.</p>';
+    } else {
+      remaining.forEach(function(p){
+        var invested = buyInTotal(s, p.id);
+        html += '<div class="close-row">';
+        html += '<div><div class="cr-name">' + escapeHtml(p.name) + '</div><div class="cr-invested">bought in for ' + fmt(invested) + '</div></div>';
+        html += '<input type="number" class="close-chip-input" data-player="' + p.id + '" value="' + Math.round(invested) + '">';
+        html += '</div>';
+      });
+    }
+    rowsEl.innerHTML = html;
+
+    updateCloseModalTotals(s);
+    document.querySelectorAll('.close-chip-input').forEach(function(inp){
+      inp.oninput = function(){ updateCloseModalTotals(s); };
+    });
+
+    document.getElementById('closeModalBg').classList.add('show');
+  }
+
+  function updateCloseModalTotals(s){
+    var pot = 0;
+    document.querySelectorAll('.close-chip-input').forEach(function(inp){
+      pot += buyInTotal(s, inp.getAttribute('data-player'));
+    });
+    var chipsOut = 0;
+    document.querySelectorAll('.close-chip-input').forEach(function(inp){
+      var v = parseFloat(inp.value);
+      if(!isNaN(v)) chipsOut += v;
+    });
+    var diff = Math.round(chipsOut - pot);
+    var totalsEl = document.getElementById('closeModalTotals');
+    if(document.querySelectorAll('.close-chip-input').length === 0){
+      totalsEl.innerHTML = '';
+      return;
+    }
+    var color = diff === 0 ? 'var(--win)' : 'var(--loss)';
+    var note = diff === 0
+      ? 'Chips out match the remaining pot. Nice.'
+      : (diff > 0 ? 'Chips out are ' + fmt(diff) + ' more than the remaining pot — double check the count.' : 'Chips out are ' + fmt(Math.abs(diff)) + ' short of the remaining pot — double check the count.');
+    totalsEl.innerHTML = '<div>Remaining pot: <b>' + fmt(pot) + '</b> &middot; Chips out: <b>' + fmt(Math.round(chipsOut)) + '</b></div><div style="color:' + color + ';margin-top:2px;">' + note + '</div>';
+  }
+
+  function closeCloseModal(){
+    document.getElementById('closeModalBg').classList.remove('show');
+    currentCloseSessionId = null;
+  }
+
+  function confirmCloseSession(){
+    var s = state.sessions.find(function(x){ return x.id === currentCloseSessionId; });
+    if(!s) return;
+    if(!s.cashOuts) s.cashOuts = {};
+    document.querySelectorAll('.close-chip-input').forEach(function(inp){
+      var pid = inp.getAttribute('data-player');
+      var v = parseFloat(inp.value);
+      var amount = isNaN(v) ? 0 : v;
+      s.cashOuts[pid] = amount;
+      logEvent(s, 'cashout', pid, { amount: amount });
+    });
+    s.status = 'closed';
+    logEvent(s, 'session_closed', null, {});
+    saveState();
+    closeCloseModal();
+    renderSessions();
+    renderStandings();
+    bindDynamicHandlers();
+    toast('Session closed');
+  }
+
+  var currentCashoutSessionId = null;
+  var currentCashoutPlayerId = null;
+
+  function openCashoutFlow(sessionId, playerId){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s) return;
+    currentCashoutSessionId = sessionId;
+    currentCashoutPlayerId = playerId;
+    var invested = buyInTotal(s, playerId);
+    document.getElementById('cashoutModalTitle').textContent = 'Cash out ' + playerName(playerId);
+    document.getElementById('cashoutModalDesc').textContent = 'They bought in for ' + fmt(invested) + '. Enter their chip value to cash them out now — everyone else stays in the session.';
+    document.getElementById('cashoutModalInput').value = Math.round(invested);
+    document.getElementById('cashoutModalBg').classList.add('show');
+  }
+
+  function closeCashoutModal(){
+    document.getElementById('cashoutModalBg').classList.remove('show');
+    currentCashoutSessionId = null;
+    currentCashoutPlayerId = null;
+  }
+
+  function confirmCashoutModal(){
+    var s = state.sessions.find(function(x){ return x.id === currentCashoutSessionId; });
+    if(!s || !currentCashoutPlayerId) return;
+    var v = parseFloat(document.getElementById('cashoutModalInput').value);
+    var amount = isNaN(v) ? 0 : v;
+    if(!s.cashOuts) s.cashOuts = {};
+    s.cashOuts[currentCashoutPlayerId] = amount;
+    logEvent(s, 'cashout', currentCashoutPlayerId, { amount: amount, early: s.status === 'open' });
+    saveState();
+    var name = playerName(currentCashoutPlayerId);
+    closeCashoutModal();
+    renderSessions();
+    renderStandings();
+    bindDynamicHandlers();
+    toast(name + ' cashed out');
+  }
+
+  function undoCashout(sessionId, playerId){
+    var s = state.sessions.find(function(x){ return x.id === sessionId; });
+    if(!s || !s.cashOuts) return;
+    showConfirm('Undo this cash-out and bring ' + playerName(playerId) + ' back into the active session?', function(){
+      delete s.cashOuts[playerId];
+      logEvent(s, 'cashout_undone', playerId, {});
+      saveState();
+      renderSessions();
+      renderStandings();
+      bindDynamicHandlers();
+    });
+  }
+
+  function addPlayer(){
+    var input = document.getElementById('newPlayerName');
+    var name = input.value.trim();
+    if(!name) return;
+    state.players.push({ id: uid(), name: name });
+    input.value = '';
+    saveState();
+    renderPlayers();
+    renderStandings();
+    renderSessions();
+    bindDynamicHandlers();
+    toast(name + ' added');
+  }
+
+  function playerOpenSessions(playerId){
+    return state.sessions.filter(function(s){
+      return s.status === 'open' && sessionParticipants(s).some(function(p){ return p.id === playerId; });
+    });
+  }
+
+  function removePlayer(playerId){
+    var openSessions = playerOpenSessions(playerId);
+    if(openSessions.length > 0){
+      var s = openSessions[0];
+      var label = (s.label || 'Session') + ' — ' + s.date;
+      var desc = openSessions.length === 1
+        ? 'This player is part of an open session (' + label + '). Remove them from that session first, then come back to delete them here.'
+        : 'This player is part of ' + openSessions.length + ' open sessions. Remove them from each session first, then come back to delete them here.';
+      showAlertModal('Can\'t delete this player yet', desc, 'Go to that session', function(){
+        switchTab('sessions');
+        openSessionIds[s.id] = true;
+        renderSessions();
+        bindDynamicHandlers();
+      });
+      return;
+    }
+    showConfirm('Remove this player? Their history stays in past sessions, but they will drop off standings if never used.', function(){
+      state.players = state.players.filter(function(p){ return p.id !== playerId; });
+      saveState();
+      renderPlayers();
+      renderStandings();
+      renderSessions();
+      bindDynamicHandlers();
+    });
+  }
+
+  // ---------- ADMIN / PIN ----------
+  function openPinModal(mode){
+    var bg = document.getElementById('pinModalBg');
+    var title = document.getElementById('pinModalTitle');
+    var desc = document.getElementById('pinModalDesc');
+    var input = document.getElementById('pinInput');
+    document.getElementById('pinError').style.display = 'none';
+    input.value = '';
+
+    if(mode === 'create'){
+      title.textContent = 'Set up admin PIN';
+      desc.textContent = 'No PIN is set yet. Choose one to become the admin for this group.';
+    } else if(mode === 'set'){
+      title.textContent = 'Change admin PIN';
+      desc.textContent = 'Choose a new PIN for admin access.';
+    } else {
+      title.textContent = 'Admin access';
+      desc.textContent = 'Enter the admin PIN to unlock editing.';
+    }
+    bg.dataset.mode = mode;
+    bg.classList.add('show');
+    setTimeout(function(){ input.focus(); }, 50);
+  }
+
+  function closePinModal(){
+    document.getElementById('pinModalBg').classList.remove('show');
+  }
+
+  function submitPin(){
+    var mode = document.getElementById('pinModalBg').dataset.mode;
+    var val = document.getElementById('pinInput').value.trim();
+    if(!val){ return; }
+
+    if(mode === 'create' || mode === 'set'){
+      state.pin = val;
+      isAdmin = true;
+      saveState();
+      closePinModal();
+      render();
+      toast('Admin PIN set. You are now admin.');
+      return;
+    }
+
+    if(val === state.pin){
+      isAdmin = true;
+      closePinModal();
+      render();
+      toast('Admin unlocked');
+    } else {
+      document.getElementById('pinError').style.display = 'block';
+    }
+  }
+
+  document.getElementById('adminBtn').onclick = function(){
+    if(isAdmin){
+      isAdmin = false;
+      render();
+      toast('Locked to view-only');
+      return;
+    }
+    if(!state.pin){
+      openPinModal('create');
+    } else {
+      openPinModal('enter');
+    }
+  };
+  document.getElementById('pinCancel').onclick = closePinModal;
+  document.getElementById('pinSubmit').onclick = submitPin;
+  document.getElementById('pinInput').onkeydown = function(e){ if(e.key === 'Enter') submitPin(); };
+  document.getElementById('pinModalBg').onclick = function(e){ if(e.target === this) closePinModal(); };
+
+  document.getElementById('closeModalCancel').onclick = closeCloseModal;
+  document.getElementById('closeModalConfirm').onclick = confirmCloseSession;
+  document.getElementById('closeModalBg').onclick = function(e){ if(e.target === this) closeCloseModal(); };
+
+  document.getElementById('cashoutModalCancel').onclick = closeCashoutModal;
+  document.getElementById('cashoutModalConfirm').onclick = confirmCashoutModal;
+  document.getElementById('cashoutModalBg').onclick = function(e){ if(e.target === this) closeCashoutModal(); };
+  document.getElementById('cashoutModalInput').onkeydown = function(e){ if(e.key === 'Enter') confirmCashoutModal(); };
+
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.onclick = function(){ switchTab(b.dataset.tab); };
+  });
+
+  document.getElementById('createGroupBtn').onclick = function(){
+    createGroup(document.getElementById('createGroupName').value, document.getElementById('createGroupPin').value);
+  };
+  document.getElementById('joinGroupBtn').onclick = function(){
+    joinGroup(document.getElementById('joinGroupCode').value);
+  };
+  document.getElementById('joinGroupCode').onkeydown = function(e){ if(e.key === 'Enter') joinGroup(this.value); };
+  document.getElementById('createGroupPin').onkeydown = function(e){ if(e.key === 'Enter') createGroup(document.getElementById('createGroupName').value, this.value); };
+  document.getElementById('switchGroupBtn').onclick = function(){
+    showConfirm('Leave this group and go back to create/join a group? You can rejoin later with the code.', function(){
+      switchGroup();
+    });
+  };
+  document.getElementById('groupCodePill').onclick = function(){
+    if(!myGroupCode) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(myGroupCode).then(function(){
+        toast('Code copied: ' + myGroupCode);
+      }).catch(function(){
+        toast('Group code: ' + myGroupCode);
+      });
+    } else {
+      toast('Group code: ' + myGroupCode);
+    }
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>
